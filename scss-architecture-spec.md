@@ -18,7 +18,7 @@ specificity**:
 | 2 | `base` | `base.scss` | Raw element selectors (`p`, `h1`, `a`, …) |
 | 3 | `layouts` | `layouts.scss` | Layout classes, prefixed `l-` |
 | 4 | `utilities` | `utilities.scss` | Single-purpose classes, prefixed `u-` |
-| 5 | *(unlayered)* | `*.module.scss` | Component-scoped CSS Modules |
+| 5 | *(unlayered)* | `*.auto.module.scss` | Component-scoped CSS Modules |
 
 The first four layers are **named** — they are declared in `styles.scss` with an explicit
 `@layer theme, base, layouts, utilities;` statement. CSS treats rules in a later-declared
@@ -29,7 +29,7 @@ A bare `a` selector in `base` will never beat a `.l-container` rule in `layouts`
 The fifth layer — component styles — is **deliberately unlayered**. CSS Modules are imported
 as regular stylesheets by the build tool, so their rules sit outside the `@layer` system
 entirely. The CSS cascade treats unlayered rules as more specific than *any* named layer. This
-means a `.card` rule in `Card.module.scss` will always win over a conflicting utility or layout
+means a `.card` rule in `Card.auto.module.scss` will always win over a conflicting utility or layout
 class, without needing `!important` or artificially high selector specificity.
 
 ### Why this ordering makes sense in practice
@@ -133,9 +133,9 @@ pnpm add -D sass vite-plugin-css-auto-import
 
 - **`sass`** — Vite has built-in SCSS support; it just needs the preprocessor itself installed.
   No extra Vite plugin required.
-- **`vite-plugin-css-auto-import`** — Automatically detects a colocated `.module.scss` file
+- **`vite-plugin-css-auto-import`** — Automatically detects a colocated `.auto.module.scss` file
   for each `.tsx` component and rewrites bare `className="foo"` strings into the hashed module
-  class name. This replaces the `import styles from './Button.module.scss'` + `className={styles.foo}`
+  class name. This replaces the `import styles from './Button.auto.module.scss'` + `className={styles.foo}`
   pattern entirely.
 
 ---
@@ -697,9 +697,9 @@ export default defineConfig({
     plugins: [
       // Must come before other transform plugins
       cssAutoImport({
-        // Only match .module.scss files (not plain .scss globals)
-        styleExtensions: ['.module.scss'],
-        // Match component file name exactly: Button.tsx → Button.module.scss
+        // Only match .auto.module.scss files (not plain .scss globals)
+        styleExtensions: ['.auto.module.scss'],
+        // Match component file name exactly: Button.tsx → Button.auto.module.scss
         matchComponentName: true,
       }),
       cloudflare({ viteEnvironment: { name: 'ssr' } }),
@@ -758,16 +758,16 @@ This is the **only** place you import global styles. Everything else is CSS Modu
 ```
 app/components/
 ├── Button.tsx
-├── Button.module.scss    ← auto-imported by vite-plugin-css-auto-import
+├── Button.auto.module.scss    ← auto-imported by vite-plugin-css-auto-import
 ├── Card.tsx
-└── Card.module.scss
+└── Card.auto.module.scss
 ```
 
 ### In the TSX — no import needed
 
 ```tsx
 // app/components/Button.tsx
-// No `import styles from './Button.module.scss'` required!
+// No `import styles from './Button.auto.module.scss'` required!
 
 type ButtonProps = {
   variant?: 'primary' | 'ghost'
@@ -790,7 +790,7 @@ export function Button({ variant = 'primary', children, onClick }: ButtonProps) 
 ### In the module SCSS
 
 ```scss
-// app/components/Button.module.scss
+// app/components/Button.auto.module.scss
 
 .button {
   display: inline-flex;
@@ -878,7 +878,7 @@ preprocessorOptions: {
 },
 ```
 
-Now every `.module.scss` file can use `@include above(md) { ... }` without an explicit import.
+Now every `.auto.module.scss` file can use `@include above(md) { ... }` without an explicit import.
 
 ---
 
@@ -911,5 +911,5 @@ css: {
 | A new page layout pattern | `layouts.scss` |
 | Control gap on a layout primitive | Add `l-space-*` modifier class alongside it |
 | A tiny utility helper class | `utilities.scss` |
-| Styles for a React component | Colocated `ComponentName.module.scss` |
+| Styles for a React component | Colocated `ComponentName.auto.module.scss` |
 | A SCSS mixin shared across modules | `_shared.scss` + `additionalData` |

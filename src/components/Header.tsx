@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import ClerkHeader from '../integrations/clerk/header-user.tsx'
 import ThemeToggle from './ThemeToggle'
-import './Header.module.scss'
+import './Header.auto.module.scss'
 
 export default function Header() {
   return (
