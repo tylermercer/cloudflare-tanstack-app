@@ -13,7 +13,7 @@ import fs from 'node:fs/promises'
 const config = defineConfig({
   plugins: [
     cssAutoImport({
-      styleExtensions: ['.module.scss'],
+      styleExtensions: ['.auto.module.scss'],
       matchComponentName: true,
       async shouldTransformComponent(_filename, filepath) {
         const cleanPath = filepath.split('?')[0];
@@ -22,7 +22,7 @@ const config = defineConfig({
         }
 
         const { dir, name } = path.parse(cleanPath);
-        const stylePath = path.join(dir, `${name}.module.scss`);
+        const stylePath = path.join(dir, `${name}.auto.module.scss`);
 
         try {
           await fs.access(stylePath);
@@ -38,9 +38,9 @@ const config = defineConfig({
         // 2. Parse the path to get the directory and the filename without extension
         const { dir, name } = path.parse(cleanPath);
 
-        // 3. Construct the new path: /original/path/to/filename.module.scss
+        // 3. Construct the new path: /original/path/to/filename.auto.module.scss
         // This ensures it stays in the "same dir" as requested.
-        const stylepath = path.join(dir, `${name}.module.scss`);
+        const stylepath = path.join(dir, `${name}.auto.module.scss`);
 
         return {
           isModule: true,
